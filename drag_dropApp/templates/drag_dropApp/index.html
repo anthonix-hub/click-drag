@@ -1,0 +1,874 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/froala-editor@latest/css/froala_editor.pkgd.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <script src="https://cdn.tiny.cloud/1/YOUR_API_KEY/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Drag and Drop Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/css">
+        body {
+            display: flex;
+            justify-content: space-between;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevent body from scrolling */
+        }
+
+    #workspace {
+        flex-grow: 1;
+        background-color: #ffffff;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        overflow-y: auto; /* Make the workspace scrollable */
+        height: 100vh;
+    }
+    .draggable-container {
+        width: 25%;
+        background-color: #f0f0f0;
+        {% comment %} padding: 20px; {% endcomment %}
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .draggable {
+
+        cursor: pointer;
+        {% comment %} padding: 10px; {% endcomment %}
+        {% comment %} border: 1px solid #ccc; {% endcomment %}
+        {% comment %} background-color: #ffffff; {% endcomment %}
+    }
+    .dropzone {
+        flex-grow: 1;
+        background-color: #ffffff;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .dropzone .draggable {
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .draggable .delete-button {
+        position: absolute;
+        top: 0;
+        right: 0;
+        cursor: pointer;
+        color: red;
+    }
+
+    .drag-over {
+        border: 2px dashed #ccc;
+    }
+
+    /* Additional styles for the new drag-and-drop list */
+    .drag-list {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .drag-item {
+        cursor: move;
+        padding: 10px;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+    }
+
+    .over {
+        border: 2px dashed #ccc;
+    }
+    .draggable .delete-button {
+        position: absolute;
+        top: 0;
+        right: 0;
+        cursor: pointer;
+        color: red;
+    }
+
+    .drag-over {
+        border: 2px dashed #ccc;
+    }
+
+    /* Additional styles for the new drag-and-drop list */
+    .drag-list {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .drag-item {
+        cursor: move;
+        padding: 10px;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+    }
+
+    .over {
+        border: 2px dashed #ccc;
+    }
+
+        /* Button styles */
+        .button {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #4caf50;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            transition-duration: 0.4s;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .button1 {
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+        }
+
+        .button1:hover {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .button2 {
+            background-color: white;
+            color: black;
+            border: 2px solid #008CBA;
+        }
+        div .solo-button {
+            background-color: white;
+            color: black;
+            border: 2px solid #008CBA;
+        }
+
+        .button2:hover {
+            background-color: #008CBA;
+            color: white;
+        }
+        /* Add this style for button container */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        /* Add this style to center the buttons inside the container */
+        .button-container button {
+            margin: 5px; /* Adjust as needed */
+        }
+         /* Additional styles for rich text component */
+        .rich-text-container {
+            border: 1px solid #ccc;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rich-text-editor {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 10px;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        .btn_component{
+            background: #f0f0f0;
+        }
+        .header_items{
+
+        }
+</style>
+
+</head>
+<body>
+    <div id="toolbox" class="draggable-container">
+        <div class="w-full p-2 mt-4 bg-gray-100 rich_textarea " >
+            <textarea id="aboutSectionText editor" class="richTextEditor textarea " placeholder="Enter text for About Section"></textarea>
+        </div>
+    </div>
+    <div id="workspace" class="dropzone"></div>
+    <ul id="dragList" class="p-5 drag-list">
+        <li class="drag-item" draggable="true">header</li>
+        <li class="drag-item" draggable="true">Banner</li>
+        <li class="drag-item" draggable="true" id="about_component">text area</li>
+        <li class="drag-item" draggable="true">upload an image</li>
+        <li class="drag-item" draggable="true">image grid</li>
+        <li class="drag-item" draggable="true">card grid</li>
+        <li class="flex items-center justify-center drag-item"  draggable="true"> 
+            <button class="button button1">btn1</button>
+            <button class="button button2">btn2</button>
+        </li>
+        <li class="flex items-center justify-center drag-item" draggable="true"> 
+            <button class="button solo-button">solo btn</button>
+        </li>
+        <li class="drag-item" draggable="true">more info page</li>
+        <li class="drag-item" draggable="true">Footer</li>
+    </ul>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toolbox = document.getElementById('toolbox');
+        const workspace = document.getElementById('workspace');
+        const dragList = document.getElementById('dragList');
+
+        toolbox.addEventListener('dragstart', handleDragStart);
+        workspace.addEventListener('dragover', handleDragOver);
+        workspace.addEventListener('drop', handleDrop);
+
+        dragList.addEventListener('dragstart', handleDragStart);
+        dragList.addEventListener('dragenter', handleDragEnter);
+        dragList.addEventListener('dragover', handleDragOver);
+        dragList.addEventListener('dragleave', handleDragLeave);
+        dragList.addEventListener('drop', handleDrop);
+        dragList.addEventListener('dragend', handleDragEnd);
+
+        // Load saved workspace
+        const savedWorkspace = localStorage.getItem('workspace');
+        if (savedWorkspace) {
+            workspace.innerHTML = savedWorkspace;
+        }
+
+        // Attach delete and duplicate buttons to existing components
+        attachDeleteAndDuplicateButtons();
+    });
+
+    function handleDragStart(e) {
+        const draggedItem = e.target;
+
+        // Set the data transfer for components other than images
+        if (!draggedItem.innerHTML.toLowerCase().includes('<img')) {
+            e.dataTransfer.setData('text/plain', draggedItem.dataset.component || draggedItem.innerHTML);
+        } else {
+            // Set the data transfer for images
+            const imageUrl = draggedItem.querySelector('img').src;
+
+            // Create a temporary div to hold the dragged content (including the image)
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = `<img src="${imageUrl}" alt="Dragged Image">`;
+
+            // Set the temporary div as the dragging element
+            e.dataTransfer.setDragImage(tempDiv, 0, 0);
+
+            // Set the data transfer with the image content
+            e.dataTransfer.setData('text/html', tempDiv.innerHTML);
+        }
+
+        // Set the "dragging" class on the dragged element
+        draggedItem.classList.add('dragging');
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        const draggable = document.querySelector('.dragging');
+        if (draggable) {
+            draggable.classList.remove('dragging');
+        }
+        const draggedOver = e.target.closest('.dropzone');
+        if (draggedOver) {
+            draggedOver.classList.add('drag-over');
+        }
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        const draggedOver = e.target.closest('.dropzone');
+    
+        if (draggedOver) {
+            const componentType = e.dataTransfer.getData('text/plain');
+            const liElement = e.target.closest('.drag-item');
+            
+            const component = document.createElement('div');
+            const component2 = document.createElement('span');
+            component.className = 'draggable justify-center flex items-center border-none ';
+            component.draggable = true;
+    
+            // Add a delete button to the component
+            const deleteButton = document.createElement('span');
+            deleteButton.innerHTML = '&times;';
+            deleteButton.className = 'delete-button';
+            deleteButton.onclick = function () {
+                component.remove();
+                saveToLocalStorage();
+            };
+
+            // Add a duplicate button to the component
+            const duplicateButton = document.createElement('span');
+            duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+            duplicateButton.className = 'duplicate-button';
+            duplicateButton.style.cursor = 'pointer';
+            duplicateButton.style.marginLeft = '8px';
+            duplicateButton.onclick = function () {
+                const clone = component.cloneNode(true);
+                attachDeleteAndDuplicateButtonsToElement(clone);
+                draggedOver.appendChild(clone);
+                saveToLocalStorage();
+            };
+
+            component.appendChild(deleteButton);
+            component.appendChild(duplicateButton);
+    
+            // Check if the dropped component is the "upload an image" component
+            if (componentType.toLowerCase().includes('upload an image')) {  
+                setupImageUpload(component);
+            } else if (componentType.toLowerCase().includes('text area')) {
+                setupRichTextComponent(component)
+                component.classList.add('h-24',);
+                
+            } else if (componentType.toLowerCase().includes('solo btn')) {
+                setupButtonComponent(component);
+                
+            } else if (componentType.toLowerCase().includes('header')) {
+                
+                headerComponent(component)
+            } else if (componentType.toLowerCase().includes('more info page')) {
+                info_pageComponent(component)
+            }else if (componentType.toLowerCase().includes('card grid')) {
+                cardsComponent(component)
+            }else if (componentType.toLowerCase().includes('image grid')) {
+                imageGridComponent(component)
+            } 
+            else {
+                // If it's not the image upload or button component, set the text content
+                component.innerHTML += componentType;
+            }
+            
+            draggedOver.appendChild(component);
+    
+            // Save current workspace to local storage
+            saveToLocalStorage();
+    
+            draggedOver.classList.remove('drag-over');
+        }
+    }
+    
+
+    function handleDragEnter(e) {
+        this.classList.add('over');
+    }
+
+    function handleDragLeave(e) {
+        this.classList.remove('over');
+    }
+
+    function handleDragEnd(e) {
+        this.style.opacity = '1';
+
+        const items = document.querySelectorAll('.container .box');
+        items.forEach(function (item) {
+            item.classList.remove('over');
+        });
+    }
+
+    function setupImageUpload(component) {
+        const uploadButton = document.createElement('button');
+        uploadButton.textContent = '+add Image';
+        uploadButton.classList.add('text-xs','text-red-400','border');
+
+        const imgContainer = document.createElement('div')
+            imgContainer.classList.add('imgContainer','bg-gray-50');
+
+        uploadButton.addEventListener('click', function () {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        const img = document.createElement('img');
+                        img.src = event.target.result;
+                        imgContainer.innerHTML = ''; // Clear previous content
+                        imgContainer.appendChild(img);
+
+                        // Save current workspace to local storage
+                        saveToLocalStorage();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Trigger the file input dialog
+            input.click();
+        });
+
+        // Add a delete button to the card component
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        deleteButton.className = 'delete-button';
+        deleteButton.onclick = function () {
+            component.remove();
+            saveToLocalStorage();
+        };
+
+        // Add a duplicate button to the card component
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+
+        imgContainer.appendChild(deleteButton);
+        imgContainer.appendChild(duplicateButton);
+        component.appendChild(uploadButton);
+        component.appendChild(imgContainer);
+        // Remove the original button component if it exists
+        const originalButtonComponent = component.querySelector('.button-component');
+        if (originalButtonComponent) {
+            originalButtonComponent.remove();
+        }
+    } 
+    
+    function setupButtonComponent(component) {
+        // Create a container to center the button
+        const buttonContainer = document.createElement('div');
+        buttonContainer.classList.add('button-container', 'justify-center', 'flex', 'items-center');
+    
+        // Create the solo button
+        const soloButton = document.createElement('button');
+        soloButton.textContent = 'solo btn';
+        soloButton.classList.add('button', 'solo-button','hover:bg-green-600','hover:text-white','border','border-green-600');
+    
+        // Append the solo button to the container
+        buttonContainer.appendChild(soloButton);
+    
+        // Append the button container to the component
+        component.appendChild(buttonContainer);
+
+        // Add delete and duplicate buttons
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '&times;';
+        deleteButton.className = 'delete-button';
+        deleteButton.onclick = function () {
+            component.remove();
+            saveToLocalStorage();
+        };
+
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+
+        component.appendChild(deleteButton);
+        component.appendChild(duplicateButton);
+    
+        // Remove the original button component if it exists
+        const originalButtonComponent = component.querySelector('.button-component');
+        if (originalButtonComponent) {
+            originalButtonComponent.remove();
+        }
+    }
+    function headerComponent(component) {
+        // Create a container to center the button
+        const headerContainer = document.createElement('div');
+        headerContainer.classList.add('header-class', 'flex');
+    
+        // Create the solo button
+        const header_item = document.createElement('div', 'justify-left','flex', 'items-center');
+        header_item.textContent = 'Business name';
+        header_item.classList.add('header_items','text-2xl');
+    
+        // Append the solo button to the container
+        headerContainer.appendChild(header_item);
+    
+        // Append the button container to the component
+        component.appendChild(headerContainer);
+
+        // Add delete and duplicate buttons
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '&times;';
+        deleteButton.className = 'delete-button';
+        deleteButton.onclick = function () {
+            component.remove();
+            saveToLocalStorage();
+        };
+
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+
+        component.appendChild(deleteButton);
+        component.appendChild(duplicateButton);
+    
+        // Remove the original button component if it exists
+        const originalButtonComponent = component.querySelector('.button-component');
+        if (originalButtonComponent) {
+            originalButtonComponent.remove();
+        }
+    }
+
+    function setupRichTextComponent(component) {
+        const richTextContainer = document.createElement('div');
+        richTextContainer.classList.add('rich-text-container');
+
+        const richTextEditor = document.createElement('textarea');
+        richTextEditor.classList.add('richTextEditor2');
+        richTextEditor.placeholder = 'Type your rich text here...';     
+        
+        // Add a delete button to the rich text component
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '&times;';
+        deleteButton.className = 'delete-button';
+        deleteButton.onclick = function () {
+            component.remove();
+            saveToLocalStorage();
+        };
+
+        // Add a duplicate button to the rich text component
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+
+        richTextContainer.appendChild(deleteButton);
+        richTextContainer.appendChild(duplicateButton);
+        richTextContainer.appendChild(richTextEditor);
+        component.appendChild(richTextContainer);
+    }
+    
+    function attachDeleteAndDuplicateButtons() {
+        const components = document.querySelectorAll('.draggable');
+        components.forEach(function (component) {
+            attachDeleteAndDuplicateButtonsToElement(component);
+        });
+    }
+
+    function attachDeleteAndDuplicateButtonsToElement(element) {
+        let deleteButton = element.querySelector('.delete-button');
+        if (!deleteButton) {
+            deleteButton = document.createElement('span');
+            deleteButton.innerHTML = '&times;';
+            deleteButton.className = 'delete-button';
+            deleteButton.onclick = function () {
+                element.remove();
+                saveToLocalStorage();
+            };
+            element.appendChild(deleteButton);
+        }
+
+        let duplicateButton = element.querySelector('.duplicate-button');
+        if (!duplicateButton) {
+            duplicateButton = document.createElement('span');
+            duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+            duplicateButton.className = 'duplicate-button';
+            duplicateButton.style.cursor = 'pointer';
+            duplicateButton.style.marginLeft = '8px';
+            duplicateButton.onclick = function () {
+                const clone = element.cloneNode(true);
+                attachDeleteAndDuplicateButtonsToElement(clone);
+                element.parentElement.appendChild(clone);
+                saveToLocalStorage();
+            };
+            element.appendChild(duplicateButton);
+        }
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('workspace', workspace.innerHTML);
+    }
+    interact('.draggable')
+    .draggable({
+        onmove: dragMoveListener,
+    });
+
+    function dragMoveListener(event) {
+        const target = event.target;
+        const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+        const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+        // Update the position attributes
+        target.style.webkitTransform = target.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+        target.setAttribute('data-x', x);
+        target.setAttribute('data-y', y);
+    }
+
+    function cardsComponent(component) {
+        // Create a container to center the button
+        component.classList.add('border-t', 'w-full');
+    
+        const cardContainer = document.createElement('div');
+        cardContainer.classList.add('cardContainer', 'flex', 'items-center', 'gap-4', 'justify-between', 'border', 'rounded');
+    
+        // Function to handle card clicks and show the WYSIWYG editor
+        function showEditor(card) {
+            // Hide all other editors
+            document.querySelectorAll('.textPopup').forEach(popup => {
+                popup.style.display = 'none';
+            });
+    
+            // Get the current text content of the card
+            const currentText = card.textContent;
+    
+            // Display the editor
+            const textPopup = document.getElementById('textPopup');
+            textPopup.style.display = 'block';
+    
+            // Set the editor's content
+            const editorContent = textPopup.querySelector('.editor-content');
+            editorContent.innerHTML = currentText;
+    
+            // Save changes to the card on editor save
+            const saveButton = textPopup.querySelector('.save-button');
+            saveButton.onclick = function () {
+                card.textContent = editorContent.innerHTML;
+                textPopup.style.display = 'none';
+                saveToLocalStorage();
+            };
+        }
+    
+        const card_item1 = document.createElement('div');
+        card_item1.classList.add('card_item1', 'header_items', 'flex', 'px-6', 'py-4');
+        card_item1.textContent = 'Card 1 Click to add text';
+        card_item1.onclick = function () {
+            showEditor(card_item1);
+        };
+    
+        const card_item2 = document.createElement('div');
+        card_item2.classList.add('card_item2', 'flex', 'px-6', 'py-4', 'border', 'rounded');
+        card_item2.textContent = 'Card 2';
+        card_item2.onclick = function () {
+            showEditor(card_item2);
+        };
+    
+        const card_item3 = document.createElement('div');
+        card_item3.classList.add('card_item3', 'flex', 'px-6', 'py-4', 'border', 'rounded');
+        card_item3.textContent = 'Card 3';
+        card_item3.onclick = function () {
+            showEditor(card_item3);
+        };
+    
+        const inner_cardContainer = document.createElement('div');
+        inner_cardContainer.classList.add('py-12', 'flex', 'px-4', 'border', 'rounded');
+    
+        // Add a delete button to the component
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        deleteButton.className = 'delete-button';
+        deleteButton.onclick = function () {
+            component.remove();
+            saveToLocalStorage();
+        };
+
+        // Add a duplicate button to the component
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+    
+        // Append the cards to the container
+        cardContainer.appendChild(card_item1);
+        cardContainer.appendChild(card_item2);
+        cardContainer.appendChild(card_item3);
+    
+        inner_cardContainer.appendChild(cardContainer);
+    
+        // Append the card container and delete/duplicate button to the component
+        component.appendChild(inner_cardContainer);
+        component.appendChild(deleteButton);
+        component.appendChild(duplicateButton);
+    
+        // Remove the original button component if it exists
+        const originalButtonComponent = component.querySelector('.button-component');
+        if (originalButtonComponent) {
+            originalButtonComponent.remove();
+        }
+    }
+    
+    // Example WYSIWYG editor popup HTML (to be added to your HTML file)
+    const textPopupHtml = `
+        <div id="textPopup" class="textPopup" style="display: none;">
+            <div class="editor">
+                <div class="editor-content" contenteditable="true" style="border: 1px solid #ccc; padding: 10px;"></div>
+                <button class="save-button">Save</button>
+            </div>
+        </div>
+    `;
+    
+    // Add the WYSIWYG editor popup to the body
+    document.body.insertAdjacentHTML('beforeend', textPopupHtml);
+    
+    
+    function attachEventListeners(element) {
+        const deleteButton = element.querySelector('.delete-button');
+        //const duplicateButton = element.querySelector('.duplicate-button');
+    
+        deleteButton.addEventListener('click', function () {
+            element.remove();
+            saveToLocalStorage();
+        });
+    
+       /* duplicateButton.addEventListener('click', function () {
+            const clone = element.cloneNode(true);
+            attachEventListeners(clone);
+            document.getElementById('workspaceContainer').appendChild(clone);
+        });*/
+    }
+
+    function imageGridComponent(component) {
+        const storedImages = localStorage.getItem('imageGridImages');
+        const img_gridContainer = document.createElement('div');
+        img_gridContainer.classList.add('image-grid-container', 'grid', 'grid-cols-2', 'gap-4', 'border', 'bg-gray-100', 'px-2', 'py-1');
+    
+        // Check if there are stored images
+        if (storedImages) {
+            const images = JSON.parse(storedImages);
+            for (let i = 0; i < images.length; i++) {
+                const img = document.createElement('img');
+                img.src = images[i];
+                img.alt = `Image ${i + 1}`;
+    
+                const imageItem = document.createElement('div');
+                imageItem.classList.add('image-grid-item');
+                imageItem.appendChild(img);
+    
+                img_gridContainer.appendChild(imageItem);
+            }
+        }
+    
+        let imagesUploaded = false;
+    
+        const img_uploadButton = document.createElement('button');
+        img_uploadButton.textContent = 'Upload Images to Display';
+        img_uploadButton.classList.add('px-2', 'text-xs', 'border');
+        img_uploadButton.addEventListener('click', function () {
+            const img_input = document.createElement('input');
+            img_input.type = 'file';
+            img_input.accept = 'image/*';
+            img_input.multiple = true; // Allow multiple file selection
+            img_input.addEventListener('change', function (e) {
+                const files = e.target.files;
+                if (files && files.length > 0) {
+                    const newImages = [];
+                    let loadedImagesCount = 0; // Counter for loaded images
+    
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const img_reader = new FileReader();
+    
+                        img_reader.onload = function (event) {
+                            const img = document.createElement('img');
+                            img.src = event.target.result;
+                            img.alt = `Image ${newImages.length + 1}`;
+    
+                            const imageItem = document.createElement('div');
+                            imageItem.classList.add('image-grid-item');
+                            imageItem.appendChild(img);
+    
+                            img_gridContainer.appendChild(imageItem);
+                            newImages.push(event.target.result);
+    
+                            loadedImagesCount++;
+                            if (loadedImagesCount === files.length) {
+                                // Save new images to local storage after all images are loaded
+                                localStorage.setItem('imageGridImages', JSON.stringify(newImages));
+    
+                                // Save current workspace to local storage
+                                saveToLocalStorage();
+                            }
+                        };
+    
+                        img_reader.readAsDataURL(file);
+                    }
+    
+                    // Update the button text after the first upload
+                    if (!imagesUploaded) {
+                        imagesUploaded = true;
+                        img_uploadButton.textContent = 'Upload More Images';
+                    }
+                }
+            });
+    
+            // Trigger the file input dialog
+            img_input.click();
+        });
+    
+        // Add a delete button to the component
+        const deleteButton = document.createElement('span');
+        deleteButton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        deleteButton.className = 'delete-button';
+        deleteButton.addEventListener('click', function () {
+            component.remove();
+            saveToLocalStorage();
+        });
+
+        // Add a duplicate button to the component
+        const duplicateButton = document.createElement('span');
+        duplicateButton.innerHTML = '<i class="fa fa-copy"></i>';
+        duplicateButton.className = 'duplicate-button';
+        duplicateButton.style.cursor = 'pointer';
+        duplicateButton.style.marginLeft = '8px';
+        duplicateButton.onclick = function () {
+            const clone = component.cloneNode(true);
+            attachDeleteAndDuplicateButtonsToElement(clone);
+            component.parentElement.appendChild(clone);
+            saveToLocalStorage();
+        };
+    
+        component.innerHTML = ''; // Clear previous content
+        component.appendChild(deleteButton);
+        component.appendChild(duplicateButton);
+        component.appendChild(img_gridContainer);
+        component.appendChild(img_uploadButton);
+    
+        // Remove the original button component if it exists
+        const originalButtonComponent = component.querySelector('.button-component');
+        if (originalButtonComponent) {
+            originalButtonComponent.remove();
+        }
+    }
+    
+</script>
+
+<!-- Initialize the editor. -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/froala-editor@latest/js/froala_editor.pkgd.min.js"></script>
+<script>
+    new FroalaEditor('.textarea');
+</script>
+<script>
+    new FroalaEditor('.richTextEditor2');
+</script>
+
+</body>
+</html>
